@@ -4,6 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hesap Makinesi</title>
+  <meta name="description" content="Bilimsel mod, KDV, bahşiş ve hesap bölüşme özellikli hesap makinesi.">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" id="theme-color" content="#e9edf3">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <!-- iOS (Safari manifest simgesini kullanmaz) -->
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Hesap">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
   <link rel="stylesheet" href="style.css">
   <script>
     // Tema, sayfa çizilmeden önce uygulansın (beyaz parlama olmasın)
@@ -14,15 +28,20 @@
         t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       }
       document.documentElement.setAttribute('data-theme', t);
+      document.getElementById('theme-color').setAttribute('content', t === 'dark' ? '#0e1014' : '#e9edf3');
     })();
   </script>
   <script src="script.js" defer></script>
 </head>
 <body>
-  <main class="calculator" aria-label="Hesap makinesi">
+  <main class="calculator" id="calculator" aria-label="Hesap makinesi">
     <header class="topbar">
-      <h1 class="title">Hesap Makinesi</h1>
+      <h1 class="title" id="mode-title">Hesap Makinesi</h1>
       <div class="topbar-actions">
+        <button class="icon-btn mode-btn" id="mode-toggle" type="button" aria-pressed="false" title="Normal / bilimsel mod">f(x)</button>
+        <button class="icon-btn" id="bill-toggle" type="button" aria-label="Restoran hesabı: KDV, bahşiş, bölüşme" aria-expanded="false" aria-controls="bill-panel" title="Restoran hesabı">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+        </button>
         <button class="icon-btn" id="history-toggle" type="button" aria-label="Geçmişi göster" aria-expanded="false" aria-controls="history-panel" title="Geçmiş">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4.5h4.5"/><path d="M12 7.5V12l3 2"/></svg>
         </button>
@@ -34,49 +53,133 @@
     </header>
 
     <section class="display" aria-live="polite">
+      <span class="angle-badge" id="angle-badge">DEG</span>
       <div class="expression" id="expression">&nbsp;</div>
       <div class="result" id="result">0</div>
     </section>
 
-    <section class="keys" id="keys">
-      <button type="button" class="key fn" data-action="clear">AC</button>
-      <button type="button" class="key fn" data-action="backspace" aria-label="Son haneyi sil">⌫</button>
-      <button type="button" class="key fn" data-action="percent">%</button>
-      <button type="button" class="key op" data-action="operator" data-value="/" aria-label="Böl">÷</button>
+    <div class="pad" id="pad">
+      <section class="keys sci-keys" aria-label="Bilimsel tuşlar">
+        <button type="button" class="key sci" data-action="open">(</button>
+        <button type="button" class="key sci" data-action="close">)</button>
+        <button type="button" class="key sci" data-action="function" data-value="sqrt" aria-label="Karekök">√</button>
+        <button type="button" class="key sci" data-action="square" aria-label="Karesi">x²</button>
+        <button type="button" class="key sci" data-action="function" data-value="sin">sin</button>
+        <button type="button" class="key sci" data-action="function" data-value="cos">cos</button>
+        <button type="button" class="key sci" data-action="function" data-value="tan">tan</button>
+        <button type="button" class="key sci angle" data-action="angle" id="angle-key" aria-label="Açı birimi: derece">DEG</button>
+      </section>
 
-      <button type="button" class="key" data-action="digit" data-value="7">7</button>
-      <button type="button" class="key" data-action="digit" data-value="8">8</button>
-      <button type="button" class="key" data-action="digit" data-value="9">9</button>
-      <button type="button" class="key op" data-action="operator" data-value="*" aria-label="Çarp">×</button>
+      <section class="keys main-keys">
+        <button type="button" class="key fn" data-action="clear">AC</button>
+        <button type="button" class="key fn" data-action="backspace" aria-label="Son haneyi sil">⌫</button>
+        <button type="button" class="key fn" data-action="percent">%</button>
+        <button type="button" class="key op" data-action="operator" data-value="/" aria-label="Böl">÷</button>
 
-      <button type="button" class="key" data-action="digit" data-value="4">4</button>
-      <button type="button" class="key" data-action="digit" data-value="5">5</button>
-      <button type="button" class="key" data-action="digit" data-value="6">6</button>
-      <button type="button" class="key op" data-action="operator" data-value="-" aria-label="Çıkar">−</button>
+        <button type="button" class="key" data-action="digit" data-value="7">7</button>
+        <button type="button" class="key" data-action="digit" data-value="8">8</button>
+        <button type="button" class="key" data-action="digit" data-value="9">9</button>
+        <button type="button" class="key op" data-action="operator" data-value="*" aria-label="Çarp">×</button>
 
-      <button type="button" class="key" data-action="digit" data-value="1">1</button>
-      <button type="button" class="key" data-action="digit" data-value="2">2</button>
-      <button type="button" class="key" data-action="digit" data-value="3">3</button>
-      <button type="button" class="key op" data-action="operator" data-value="+" aria-label="Topla">+</button>
+        <button type="button" class="key" data-action="digit" data-value="4">4</button>
+        <button type="button" class="key" data-action="digit" data-value="5">5</button>
+        <button type="button" class="key" data-action="digit" data-value="6">6</button>
+        <button type="button" class="key op" data-action="operator" data-value="-" aria-label="Çıkar">−</button>
 
-      <button type="button" class="key" data-action="sign" aria-label="İşaret değiştir">±</button>
-      <button type="button" class="key" data-action="digit" data-value="0">0</button>
-      <button type="button" class="key" data-action="dot" aria-label="Ondalık virgül">,</button>
-      <button type="button" class="key eq" data-action="equals" aria-label="Eşittir">=</button>
-    </section>
+        <button type="button" class="key" data-action="digit" data-value="1">1</button>
+        <button type="button" class="key" data-action="digit" data-value="2">2</button>
+        <button type="button" class="key" data-action="digit" data-value="3">3</button>
+        <button type="button" class="key op" data-action="operator" data-value="+" aria-label="Topla">+</button>
 
-    <aside class="history" id="history-panel" aria-label="İşlem geçmişi">
-      <div class="history-head">
+        <button type="button" class="key" data-action="sign" aria-label="İşaret değiştir">±</button>
+        <button type="button" class="key" data-action="digit" data-value="0">0</button>
+        <button type="button" class="key" data-action="dot" aria-label="Ondalık virgül">,</button>
+        <button type="button" class="key eq" data-action="equals" aria-label="Eşittir">=</button>
+      </section>
+    </div>
+
+    <!-- Geçmiş paneli -->
+    <aside class="panel" id="history-panel" aria-label="İşlem geçmişi">
+      <div class="panel-head">
         <h2>Geçmiş</h2>
-        <div class="history-actions">
+        <div class="panel-actions">
           <button type="button" class="text-btn" id="history-clear">Temizle</button>
-          <button type="button" class="icon-btn" id="history-close" aria-label="Geçmişi kapat">
+          <button type="button" class="icon-btn" data-close-panel aria-label="Geçmişi kapat">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
           </button>
         </div>
       </div>
       <p class="history-empty" id="history-empty">Henüz işlem yok.</p>
       <ol class="history-list" id="history-list"></ol>
+    </aside>
+
+    <!-- Restoran paneli -->
+    <aside class="panel" id="bill-panel" aria-label="Restoran hesabı">
+      <div class="panel-head">
+        <h2>Restoran hesabı</h2>
+        <div class="panel-actions">
+          <button type="button" class="icon-btn" data-close-panel aria-label="Restoran hesabını kapat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="bill-body">
+        <label class="field">
+          <span class="field-label">Hesap tutarı (₺)</span>
+          <input class="amount-input" id="bill-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00">
+        </label>
+
+        <div class="field">
+          <span class="field-label" id="vat-label">KDV</span>
+          <div class="seg" id="bill-vat" role="radiogroup" aria-labelledby="vat-label">
+            <button type="button" role="radio" aria-checked="false" data-value="0">Yok</button>
+            <button type="button" role="radio" aria-checked="true" data-value="10">%10</button>
+            <button type="button" role="radio" aria-checked="false" data-value="20">%20</button>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="bill-vat-included" checked>
+            <span>Tutara KDV dahil <small>(menü fiyatları genelde dahildir)</small></span>
+          </label>
+        </div>
+
+        <div class="field">
+          <span class="field-label" id="tip-label">Bahşiş</span>
+          <div class="seg" id="bill-tip" role="radiogroup" aria-labelledby="tip-label">
+            <button type="button" role="radio" aria-checked="true" data-value="0">Yok</button>
+            <button type="button" role="radio" aria-checked="false" data-value="5">%5</button>
+            <button type="button" role="radio" aria-checked="false" data-value="10">%10</button>
+            <button type="button" role="radio" aria-checked="false" data-value="15">%15</button>
+            <button type="button" role="radio" aria-checked="false" data-value="20">%20</button>
+          </div>
+        </div>
+
+        <div class="field field-row">
+          <span class="field-label">Kişi sayısı</span>
+          <div class="stepper">
+            <button type="button" class="step-btn" id="people-minus" aria-label="Kişi azalt">−</button>
+            <output id="bill-people" aria-live="polite">1</output>
+            <button type="button" class="step-btn" id="people-plus" aria-label="Kişi ekle">+</button>
+          </div>
+        </div>
+
+        <dl class="bill-summary">
+          <div><dt>KDV hariç</dt><dd id="sum-net">₺0,00</dd></div>
+          <div><dt id="sum-vat-label">KDV (%10)</dt><dd id="sum-vat">₺0,00</dd></div>
+          <div><dt>KDV dahil</dt><dd id="sum-gross">₺0,00</dd></div>
+          <div><dt id="sum-tip-label">Bahşiş</dt><dd id="sum-tip">₺0,00</dd></div>
+          <div class="sum-total"><dt>Genel toplam</dt><dd id="sum-total">₺0,00</dd></div>
+        </dl>
+        <p class="bill-note" id="bill-note"></p>
+      </div>
+
+      <div class="bill-footer">
+        <div class="bill-person">
+          <span id="sum-person-label">Kişi başı</span>
+          <strong id="sum-person" aria-live="polite">₺0,00</strong>
+        </div>
+        <button type="button" class="primary-btn" id="bill-apply" title="Genel toplamı hesap makinesine aktar">Toplamı aktar</button>
+      </div>
     </aside>
   </main>
 </body>
