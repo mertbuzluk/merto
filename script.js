@@ -1,6 +1,7 @@
 /*
  * Hesap Makinesi
- * - Bölüm 1: Ayrıştırıcı / hesaplayıcı (eval() YOK, saf fonksiyonlar)
+ * - Bölüm 1: Ayrıştırıcı / hesaplayıcı (eval() YOK, saf fonksiyonlar) mert
+ * 
  * - Bölüm 2: Calculator durum makinesi (tuş basışlarını yönetir)
  * - Bölüm 3: Arayüz (DOM, klavye, tema, geçmiş) — sadece tarayıcıda çalışır
  * Bölüm 1 ve 2 Node.js'te de yüklenebilir (tests.js bunları test eder).
