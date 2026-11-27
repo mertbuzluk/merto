@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hesap Makinesi</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Tema, sayfa çizilmeden önce uygulansın (beyaz parlama olmasın)
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('calc-theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') {
+        t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="calculator" aria-label="Hesap makinesi">
+    <header class="topbar">
+      <h1 class="title">Hesap Makinesi</h1>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="history-toggle" type="button" aria-label="Geçmişi göster" aria-expanded="false" aria-controls="history-panel" title="Geçmiş">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4.5h4.5"/><path d="M12 7.5V12l3 2"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Temayı değiştir" title="Açık / koyu tema">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="display" aria-live="polite">
+      <div class="expression" id="expression">&nbsp;</div>
+      <div class="result" id="result">0</div>
+    </section>
+
+    <section class="keys" id="keys">
+      <button type="button" class="key fn" data-action="clear">AC</button>
+      <button type="button" class="key fn" data-action="backspace" aria-label="Son haneyi sil">⌫</button>
+      <button type="button" class="key fn" data-action="percent">%</button>
+      <button type="button" class="key op" data-action="operator" data-value="/" aria-label="Böl">÷</button>
+
+      <button type="button" class="key" data-action="digit" data-value="7">7</button>
+      <button type="button" class="key" data-action="digit" data-value="8">8</button>
+      <button type="button" class="key" data-action="digit" data-value="9">9</button>
+      <button type="button" class="key op" data-action="operator" data-value="*" aria-label="Çarp">×</button>
+
+      <button type="button" class="key" data-action="digit" data-value="4">4</button>
+      <button type="button" class="key" data-action="digit" data-value="5">5</button>
+      <button type="button" class="key" data-action="digit" data-value="6">6</button>
+      <button type="button" class="key op" data-action="operator" data-value="-" aria-label="Çıkar">−</button>
+
+      <button type="button" class="key" data-action="digit" data-value="1">1</button>
+      <button type="button" class="key" data-action="digit" data-value="2">2</button>
+      <button type="button" class="key" data-action="digit" data-value="3">3</button>
+      <button type="button" class="key op" data-action="operator" data-value="+" aria-label="Topla">+</button>
+
+      <button type="button" class="key" data-action="sign" aria-label="İşaret değiştir">±</button>
+      <button type="button" class="key" data-action="digit" data-value="0">0</button>
+      <button type="button" class="key" data-action="dot" aria-label="Ondalık virgül">,</button>
+      <button type="button" class="key eq" data-action="equals" aria-label="Eşittir">=</button>
+    </section>
+
+    <aside class="history" id="history-panel" aria-label="İşlem geçmişi">
+      <div class="history-head">
+        <h2>Geçmiş</h2>
+        <div class="history-actions">
+          <button type="button" class="text-btn" id="history-clear">Temizle</button>
+          <button type="button" class="icon-btn" id="history-close" aria-label="Geçmişi kapat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <p class="history-empty" id="history-empty">Henüz işlem yok.</p>
+      <ol class="history-list" id="history-list"></ol>
+    </aside>
+  </main>
+</body>
+</html>
